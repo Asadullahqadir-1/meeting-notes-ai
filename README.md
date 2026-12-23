@@ -1,0 +1,33 @@
+# Meeting Notes AI
+
+Turns a meeting transcript into decisions and action items, each backed by a real quote.
+
+Runs on your own computer with a free local model. No API key, no paid service.
+
+## Set up
+
+Install [Ollama](https://ollama.com) and Python 3.11 or newer, then:
+
+```
+ollama create local-ai -f Modelfile
+pip install -r requirements.txt
+```
+
+## Use it
+
+```
+python notes.py transcript.txt > notes.md
+```
+
+## How it works
+
+1. The model returns a summary, decisions and actions in a fixed format, each with a quote.
+2. Code looks for every quote in the transcript and removes items that have none.
+3. Owners and dates that nobody mentioned are cleared instead of guessed.
+
+## Limits
+
+- Very long meetings may not fit in the model's memory. Split them first.
+- A real quote can still be misread, so check important items.
+- The automated tests (`pytest`) use a stand-in for the model. Answer quality with a real model
+  has not been measured.
