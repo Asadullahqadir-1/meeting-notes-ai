@@ -1,4 +1,5 @@
 """Usage: python notes.py transcript.txt"""
+import re
 import sys
 from pathlib import Path
 
@@ -34,6 +35,11 @@ def normal(text: str) -> str:
     return " ".join(text.lower().split())
 
 
+def mentioned(words: str, source: str) -> bool:
+    """Whole words only, so that "Ann" is not found inside "planned"."""
+    return re.search(rf"(?<!\w){re.escape(normal(words))}(?!\w)", source) is not None
+
+
 def make_notes(transcript: str) -> tuple[Notes, int]:
     """Return the notes and how many unsupported items were removed."""
     notes = ask_json(PROMPT, transcript, Notes)
@@ -44,9 +50,9 @@ def make_notes(transcript: str) -> tuple[Notes, int]:
     notes.actions = [a for a in notes.actions if supported(a)]
     for action in notes.actions:
         # A name or date nobody mentioned is a guess, so drop it.
-        if normal(action.owner) not in source:
+        if not mentioned(action.owner, source):
             action.owner = ""
-        if normal(action.due) not in source:
+        if not mentioned(action.due, source):
             action.due = ""
     return notes, before - len(notes.decisions) - len(notes.actions)
 

@@ -18,3 +18,12 @@ def test_unsupported_items_and_guessed_details_are_removed(monkeypatch):
     assert (result.actions[1].owner, result.actions[1].due) == ("", "")
     text = to_markdown(result, removed)
     assert "owner: not assigned" in text and "1 item(s)" in text
+
+
+def test_a_name_inside_another_word_is_still_a_guess(monkeypatch):
+    monkeypatch.setattr(app, "ask_json", lambda *a: Notes(summary="", decisions=[], actions=[
+        Action(task="Write email", owner="Al", due="Mon", quote="I'll write the email"),
+        Action(task="Write email", owner="ali", due="by  Friday", quote="I'll write the email")]))
+    guessed, real = make_notes(TRANSCRIPT)[0].actions
+    assert (guessed.owner, guessed.due) == ("", "")
+    assert (real.owner, real.due) == ("ali", "by  Friday")
