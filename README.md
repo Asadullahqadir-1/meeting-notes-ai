@@ -16,9 +16,13 @@ pip install -r requirements.txt
 ## Use it
 
 ```
+python notes.py example/transcript.txt
 python notes.py transcript.txt --save notes.md
 python notes.py transcript.txt --tasks tasks.csv
 ```
+
+The example meeting is invented. Good notes should give Ali and Hina one task each, and leave the help
+page task without an owner, because nobody took it.
 
 Caption files saved by meeting apps (`.vtt` and `.srt`) work too.
 

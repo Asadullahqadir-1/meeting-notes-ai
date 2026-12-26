@@ -1,0 +1,9 @@
+Sara: Thanks for joining. The new booking page is ready, but two testers could not pay on their phones.
+Ali: I found the cause. The pay button sits behind the keyboard on small screens. I'll fix it by Wednesday.
+Sara: Good. So we launch on Monday instead of Friday. Everyone fine with that?
+Hina: Yes, Monday works.
+Ali: Agreed.
+Sara: Hina, can you tell the customers about the new date?
+Hina: Sure, I will email them tomorrow.
+Sara: Somebody should also update the help page at some point.
+Ali: The weather in Hunza looks great this week, by the way.
