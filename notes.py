@@ -1,7 +1,9 @@
-"""Usage: python notes.py transcript.txt [--save notes.md] [--tasks tasks.csv]"""
+"""Usage: python notes.py transcript.txt [--save notes.md] [--tasks tasks.csv]
+       python notes.py transcript.txt --speakers        shows how much each person spoke; needs no model"""
 import csv
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 from pydantic import BaseModel
@@ -61,6 +63,22 @@ def spoken(text: str) -> str:
     return "\n".join(said)
 
 
+def speakers(text: str) -> list[tuple[str, int, int]]:
+    """Each speaker with their number of words and share in percent, most words first. Lines must look like "Name: words"."""
+    words, name = Counter(), None
+    for line in text.splitlines():
+        # At most four words before the colon, so that "The plan for next week is this: ..." is not taken for a name
+        m = re.match(r"\s*(?:\[?[\d:.]+\]?\s+)?([^\W\d][\w.'()-]*(?: [\w.'()-]+){0,3}):\s+(.*)", line)
+        if m:
+            name, line = m[1], m[2]
+        if name:
+            words[name] += len(line.split())
+    total = sum(words.values())
+    if not total:
+        raise ValueError('No speakers were found. Lines should look like "Sara: Hello everyone".')
+    return [(who, count, round(100 * count / total)) for who, count in words.most_common()]
+
+
 def make_notes(transcript: str) -> tuple[Notes, int]:
     """Return the notes and how many unsupported items were removed."""
     if not transcript.strip():
@@ -103,6 +121,10 @@ def save_tasks(path: Path, notes: Notes) -> None:
 
 def main():
     args, files = sys.argv[1:], {}
+    if len(args) == 2 and args[1] == "--speakers":
+        for who, count, share in speakers(spoken(Path(args[0]).read_text(encoding="utf-8"))):
+            print(f"{share:3}%  {who} ({count} words)")
+        return
     while len(args) > 2 and args[-2] in ("--save", "--tasks") and args[-2] not in files:
         files[args[-2]] = Path(args[-1])
         args = args[:-2]

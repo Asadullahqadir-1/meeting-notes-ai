@@ -19,6 +19,7 @@ pip install -r requirements.txt
 python notes.py example/transcript.txt
 python notes.py transcript.txt --save notes.md
 python notes.py transcript.txt --tasks tasks.csv
+python notes.py example/transcript.txt --speakers     # how much each person spoke, no model needed
 ```
 
 The example meeting is invented. Good notes should give Ali and Hina one task each, and leave the help

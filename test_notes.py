@@ -77,3 +77,10 @@ def test_tasks_can_be_saved_for_other_apps(tmp_path, monkeypatch, capsys):
     assert "Write email" in (tmp_path / "notes.md").read_text(encoding="utf-8")
     with pytest.raises(ValueError, match="already exists"):
         app.main()
+
+
+def test_speaking_time_is_counted_in_code():
+    text = "Sara: one two\nthree\n[00:01:05] Ali Khan: four\nNote this 10:30 meeting\n00:02 Sara: five six"
+    assert app.speakers(text) == [("Sara", 5, 50), ("Ali Khan", 5, 50)]
+    with pytest.raises(ValueError, match="No speakers"):
+        app.speakers("just a text without names")
