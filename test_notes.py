@@ -42,3 +42,11 @@ def test_empty_transcript_is_refused_before_the_model_runs(monkeypatch):
     monkeypatch.setattr(app, "ask_json", lambda *a: pytest.fail("the model should not be called"))
     with pytest.raises(ValueError, match="empty"):
         make_notes(" \n ")
+
+
+def test_timings_are_removed_from_caption_files():
+    vtt = "\ufeffWEBVTT\n\n1\n00:01.000 --> 00:03.500 align:start\n<v Sara Khan>We need 2 vans.</v>\n\n00:00:04.000 --> 00:00:05.000\nAli: <i>Agreed</i>\n"
+    assert app.spoken(vtt) == "Sara Khan: We need 2 vans.\nAli: Agreed"
+    srt = "1\n00:00:01,000 --> 00:00:02,000\nHello\n12\n\n2\n00:00:03,000 --> 00:00:04,000\nBye"
+    assert app.spoken(srt) == "Hello\n12\nBye"
+    assert app.spoken(TRANSCRIPT) == TRANSCRIPT

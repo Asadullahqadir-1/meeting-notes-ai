@@ -19,6 +19,8 @@ pip install -r requirements.txt
 python notes.py transcript.txt > notes.md
 ```
 
+Caption files saved by meeting apps (`.vtt` and `.srt`) work too.
+
 ## How it works
 
 1. The model returns a summary, decisions and actions in a fixed format, each with a quote.

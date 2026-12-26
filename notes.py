@@ -7,6 +7,8 @@ from pydantic import BaseModel
 
 from llm import ask_json, run_cli
 
+TIMING = re.compile(r"\s*(?:\d+:)?\d{2}:\d{2}[.,]\d{3}\s*-->")
+
 
 class Decision(BaseModel):
     text: str
@@ -44,6 +46,20 @@ def mentioned(words: str, source: str) -> bool:
     return re.search(rf"(?<!\w){re.escape(normal(words))}(?!\w)", source) is not None
 
 
+def spoken(text: str) -> str:
+    """Remove numbers and timings from .vtt and .srt files, such as those saved by Zoom and Teams."""
+    lines, said = text.lstrip("\ufeff").splitlines(), []
+    if not any(TIMING.match(line) for line in lines):
+        return text
+    for at, line in enumerate(lines):
+        timing_next = at + 1 < len(lines) and TIMING.match(lines[at + 1])
+        if TIMING.match(line) or timing_next or line.strip() == "WEBVTT" or not line.strip():
+            continue  # the line before a timing is the caption's number or name
+        line = re.sub(r"<v(?:\.[^ >]*)? ([^>]+)>", r"\1: ", line)
+        said.append(re.sub(r"</?[a-z][^>]*>", "", line).strip())
+    return "\n".join(said)
+
+
 def make_notes(transcript: str) -> tuple[Notes, int]:
     """Return the notes and how many unsupported items were removed."""
     if not transcript.strip():
@@ -77,7 +93,7 @@ def to_markdown(notes: Notes, removed: int) -> str:
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
-    print(to_markdown(*make_notes(Path(sys.argv[1]).read_text(encoding="utf-8"))))
+    print(to_markdown(*make_notes(spoken(Path(sys.argv[1]).read_text(encoding="utf-8")))))
 
 
 if __name__ == "__main__":
