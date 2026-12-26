@@ -1,3 +1,5 @@
+import pytest
+
 import notes as app
 from notes import Action, Decision, Notes, make_notes, to_markdown
 
@@ -34,3 +36,9 @@ def test_curly_quotes_do_not_hide_a_real_quote(monkeypatch):
         Decision(text="Launch Monday", quote="Let's launch on Monday - all of it")]))
     result, removed = make_notes("Sara: Let\u2019s launch on Monday \u2014 all of it.")
     assert len(result.decisions) == 1 and removed == 0
+
+
+def test_empty_transcript_is_refused_before_the_model_runs(monkeypatch):
+    monkeypatch.setattr(app, "ask_json", lambda *a: pytest.fail("the model should not be called"))
+    with pytest.raises(ValueError, match="empty"):
+        make_notes(" \n ")

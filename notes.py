@@ -46,6 +46,8 @@ def mentioned(words: str, source: str) -> bool:
 
 def make_notes(transcript: str) -> tuple[Notes, int]:
     """Return the notes and how many unsupported items were removed."""
+    if not transcript.strip():
+        raise ValueError("The transcript is empty.")
     notes = ask_json(PROMPT, transcript, Notes)
     source = normal(transcript)
     supported = lambda item: bool(item.quote.strip()) and normal(item.quote) in source
