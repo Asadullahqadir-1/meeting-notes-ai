@@ -16,7 +16,7 @@ pip install -r requirements.txt
 ## Use it
 
 ```
-python notes.py transcript.txt > notes.md
+python notes.py transcript.txt --save notes.md
 ```
 
 Caption files saved by meeting apps (`.vtt` and `.srt`) work too.

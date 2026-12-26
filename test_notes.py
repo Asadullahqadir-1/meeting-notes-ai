@@ -1,3 +1,5 @@
+import sys
+
 import pytest
 
 import notes as app
@@ -50,3 +52,14 @@ def test_timings_are_removed_from_caption_files():
     srt = "1\n00:00:01,000 --> 00:00:02,000\nHello\n12\n\n2\n00:00:03,000 --> 00:00:04,000\nBye"
     assert app.spoken(srt) == "Hello\n12\nBye"
     assert app.spoken(TRANSCRIPT) == TRANSCRIPT
+
+
+def test_notes_are_saved_but_never_replace_a_file(tmp_path, monkeypatch):
+    source, output = tmp_path / "t.txt", tmp_path / "notes.md"
+    source.write_text(TRANSCRIPT, encoding="utf-8")
+    monkeypatch.setattr(app, "ask_json", lambda *a: Notes(summary="\u0645\u06cc\u0679\u0646\u06af", decisions=[], actions=[]))
+    monkeypatch.setattr(sys, "argv", ["notes.py", str(source), "--save", str(output)])
+    app.main()
+    assert "\u0645\u06cc\u0679\u0646\u06af" in output.read_text(encoding="utf-8")
+    with pytest.raises(ValueError, match="already exists"):
+        app.main()

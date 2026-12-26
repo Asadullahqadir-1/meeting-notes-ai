@@ -1,4 +1,4 @@
-"""Usage: python notes.py transcript.txt"""
+"""Usage: python notes.py transcript.txt [--save notes.md]"""
 import re
 import sys
 from pathlib import Path
@@ -91,9 +91,17 @@ def to_markdown(notes: Notes, removed: int) -> str:
 
 
 def main():
-    if len(sys.argv) != 2:
+    args = sys.argv[1:]
+    if len(args) not in (1, 3) or (len(args) == 3 and args[1] != "--save"):
         sys.exit(__doc__)
-    print(to_markdown(*make_notes(spoken(Path(sys.argv[1]).read_text(encoding="utf-8")))))
+    if len(args) == 3 and Path(args[2]).exists():
+        raise ValueError(f"{args[2]} already exists. Choose another name.")
+    text = to_markdown(*make_notes(spoken(Path(args[0]).read_text(encoding="utf-8"))))
+    if len(args) == 3:
+        Path(args[2]).write_text(text + "\n", encoding="utf-8")
+        print(f"Saved to {args[2]}")
+    else:
+        print(text)
 
 
 if __name__ == "__main__":
