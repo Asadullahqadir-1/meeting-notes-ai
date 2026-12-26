@@ -17,6 +17,7 @@ pip install -r requirements.txt
 
 ```
 python notes.py transcript.txt --save notes.md
+python notes.py transcript.txt --tasks tasks.csv
 ```
 
 Caption files saved by meeting apps (`.vtt` and `.srt`) work too.

@@ -1,4 +1,5 @@
-"""Usage: python notes.py transcript.txt [--save notes.md]"""
+"""Usage: python notes.py transcript.txt [--save notes.md] [--tasks tasks.csv]"""
+import csv
 import re
 import sys
 from pathlib import Path
@@ -90,19 +91,36 @@ def to_markdown(notes: Notes, removed: int) -> str:
     return "\n".join(lines)
 
 
+def save_tasks(path: Path, notes: Notes) -> None:
+    """A CSV file that task apps and spreadsheets can import. utf-8-sig lets Excel show Urdu correctly."""
+    with path.open("x", newline="", encoding="utf-8-sig") as file:
+        writer = csv.writer(file)
+        writer.writerow(["Task", "Owner", "Due", "Quote"])
+        for a in notes.actions:
+            # A spreadsheet would run text that starts like a formula, so a quote mark is put in front
+            writer.writerow([f"'{v}" if v[:1] in ("=", "+", "-", "@") else v for v in (a.task, a.owner, a.due, a.quote)])
+
+
 def main():
-    args = sys.argv[1:]
-    if len(args) not in (1, 3) or (len(args) == 3 and args[1] != "--save"):
+    args, files = sys.argv[1:], {}
+    while len(args) > 2 and args[-2] in ("--save", "--tasks") and args[-2] not in files:
+        files[args[-2]] = Path(args[-1])
+        args = args[:-2]
+    if len(args) != 1 or args[0].startswith("--"):
         sys.exit(__doc__)
-    if len(args) == 3 and Path(args[2]).exists():
-        raise ValueError(f"{args[2]} already exists. Choose another name.")
-    text = to_markdown(*make_notes(spoken(Path(args[0]).read_text(encoding="utf-8"))))
-    if len(args) == 3:
-        Path(args[2]).write_text(text + "\n", encoding="utf-8")
-        print(f"Saved to {args[2]}")
+    for path in files.values():
+        if path.exists():
+            raise ValueError(f"{path} already exists. Choose another name.")
+    notes, removed = make_notes(spoken(Path(args[0]).read_text(encoding="utf-8")))
+    text = to_markdown(notes, removed)
+    if "--save" in files:
+        files["--save"].write_text(text + "\n", encoding="utf-8")
+        print(f"Saved to {files['--save']}")
     else:
         print(text)
-
+    if "--tasks" in files:
+        save_tasks(files["--tasks"], notes)
+        print(f"Saved {len(notes.actions)} task(s) to {files['--tasks']}")
 
 if __name__ == "__main__":
     run_cli(main)

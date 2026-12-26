@@ -63,3 +63,17 @@ def test_notes_are_saved_but_never_replace_a_file(tmp_path, monkeypatch):
     assert "\u0645\u06cc\u0679\u0646\u06af" in output.read_text(encoding="utf-8")
     with pytest.raises(ValueError, match="already exists"):
         app.main()
+
+
+def test_tasks_can_be_saved_for_other_apps(tmp_path, monkeypatch, capsys):
+    (tmp_path / "t.txt").write_text("Ali: I'll write the email.\nSara: =cmd", encoding="utf-8")
+    monkeypatch.setattr(app, "ask_json", lambda *a: Notes(summary="", decisions=[], actions=[
+        Action(task="Write email", owner="Ali", due="", quote="I'll write the email"), Action(task="=1+1", owner="Sara", due="", quote="=cmd")]))
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(sys, "argv", ["notes.py", "t.txt", "--tasks", "tasks.csv", "--save", "notes.md"])
+    app.main()
+    assert (tmp_path / "tasks.csv").read_text(encoding="utf-8-sig").splitlines() == [
+        "Task,Owner,Due,Quote", "Write email,Ali,,I'll write the email", "'=1+1,Sara,,'=cmd"]
+    assert "Write email" in (tmp_path / "notes.md").read_text(encoding="utf-8")
+    with pytest.raises(ValueError, match="already exists"):
+        app.main()
