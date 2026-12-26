@@ -27,3 +27,10 @@ def test_a_name_inside_another_word_is_still_a_guess(monkeypatch):
     guessed, real = make_notes(TRANSCRIPT)[0].actions
     assert (guessed.owner, guessed.due) == ("", "")
     assert (real.owner, real.due) == ("ali", "by  Friday")
+
+
+def test_curly_quotes_do_not_hide_a_real_quote(monkeypatch):
+    monkeypatch.setattr(app, "ask_json", lambda *a: Notes(summary="", actions=[], decisions=[
+        Decision(text="Launch Monday", quote="Let's launch on Monday - all of it")]))
+    result, removed = make_notes("Sara: Let\u2019s launch on Monday \u2014 all of it.")
+    assert len(result.decisions) == 1 and removed == 0
