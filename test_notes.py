@@ -114,3 +114,13 @@ def test_repeated_items_are_listed_once(monkeypatch):
     result, removed = make_notes(TRANSCRIPT)
     assert [d.text for d in result.decisions] == ["Launch", "Wait"] and removed == 0
     assert [a.owner for a in result.actions] == ["Ali", "Sara"]
+
+
+def test_open_questions_need_a_real_quote(monkeypatch):
+    from notes import Question
+    monkeypatch.setattr(app, "ask_json", lambda *a: Notes(summary="", decisions=[], actions=[], questions=[
+        Question(text="Who writes the email?", quote="write the email"), Question(text="Budget?", quote="what about money")]))
+    result, removed = make_notes(TRANSCRIPT)
+    text = to_markdown(result, removed)
+    assert "## Open questions\n\n- Who writes the email?" in text and "Budget" not in text and removed == 1
+    assert "Open questions" not in to_markdown(Notes(summary="", decisions=[], actions=[]), 0)

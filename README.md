@@ -29,7 +29,7 @@ Caption files saved by meeting apps (`.vtt` and `.srt`) work too.
 
 ## How it works
 
-1. The model returns a summary, decisions and actions in a fixed format, each with a quote.
+1. The model returns a summary, decisions, actions and open questions in a fixed format, each with a quote.
 2. Code looks for every quote in the transcript and removes items that have none.
 3. Owners and dates that nobody mentioned are cleared instead of guessed.
 
