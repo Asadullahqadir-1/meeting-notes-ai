@@ -84,3 +84,9 @@ def test_speaking_time_is_counted_in_code():
     assert app.speakers(text) == [("Sara", 5, 50), ("Ali Khan", 5, 50)]
     with pytest.raises(ValueError, match="No speakers"):
         app.speakers("just a text without names")
+
+
+def test_utf16_and_utf8_transcripts_are_read(tmp_path):
+    for encoding in ("utf-16", "utf-8", "utf-8-sig"):
+        (tmp_path / "t.txt").write_bytes("Sara: سلام".encode(encoding))
+        assert app.read(tmp_path / "t.txt") == "Sara: سلام"

@@ -63,6 +63,12 @@ def spoken(text: str) -> str:
     return "\n".join(said)
 
 
+def read(path: Path) -> str:
+    """Notepad calls UTF-16 "Unicode", and some recorders save their transcripts that way."""
+    data = path.read_bytes()
+    return data.decode("utf-16" if data[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig")
+
+
 def speakers(text: str) -> list[tuple[str, int, int]]:
     """Each speaker with their number of words and share in percent, most words first. Lines must look like "Name: words"."""
     words, name = Counter(), None
@@ -122,7 +128,7 @@ def save_tasks(path: Path, notes: Notes) -> None:
 def main():
     args, files = sys.argv[1:], {}
     if len(args) == 2 and args[1] == "--speakers":
-        for who, count, share in speakers(spoken(Path(args[0]).read_text(encoding="utf-8"))):
+        for who, count, share in speakers(spoken(read(Path(args[0])))):
             print(f"{share:3}%  {who} ({count} words)")
         return
     while len(args) > 2 and args[-2] in ("--save", "--tasks") and args[-2] not in files:
@@ -133,7 +139,7 @@ def main():
     for path in files.values():
         if path.exists():
             raise ValueError(f"{path} already exists. Choose another name.")
-    notes, removed = make_notes(spoken(Path(args[0]).read_text(encoding="utf-8")))
+    notes, removed = make_notes(spoken(read(Path(args[0]))))
     text = to_markdown(notes, removed)
     if "--save" in files:
         files["--save"].write_text(text + "\n", encoding="utf-8")
