@@ -105,6 +105,9 @@ def make_notes(transcript: str) -> tuple[Notes, int]:
                   actions=[a for n in found for a in n.actions])
     source = normal(transcript)
     supported = lambda item: bool(item.quote.strip()) and normal(item.quote) in source
+    # The model may repeat itself, above all where one part of a long meeting ends and the next begins
+    notes.decisions = list({normal(d.text): d for d in reversed(notes.decisions)}.values())[::-1]
+    notes.actions = list({(normal(a.task), normal(a.owner)): a for a in reversed(notes.actions)}.values())[::-1]
     before = len(notes.decisions) + len(notes.actions)
     notes.decisions = [d for d in notes.decisions if supported(d)]
     notes.actions = [a for a in notes.actions if supported(a)]

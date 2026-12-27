@@ -104,3 +104,13 @@ def test_a_long_meeting_is_read_in_parts(monkeypatch):
     result, removed = make_notes(text)
     assert "".join(seen) == text and len(seen) == 2
     assert result.summary == "Part 1. Part 2." and len(result.decisions) == 2 and not removed
+
+
+def test_repeated_items_are_listed_once(monkeypatch):
+    action = lambda task, owner: Action(task=task, owner=owner, quote="Agreed.")
+    monkeypatch.setattr(app, "ask_json", lambda *a: Notes(
+        summary="", decisions=[Decision(text=t, quote="Agreed.") for t in ("Launch", "launch ", "Wait")],
+        actions=[action("Email", "Ali"), action("email", "Ali"), action("Email", "Sara")]))
+    result, removed = make_notes(TRANSCRIPT)
+    assert [d.text for d in result.decisions] == ["Launch", "Wait"] and removed == 0
+    assert [a.owner for a in result.actions] == ["Ali", "Sara"]
