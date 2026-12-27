@@ -137,6 +137,8 @@ def to_markdown(notes: Notes, removed: int) -> str:
     lines += ["", "## Action items", ""]
     lines += [f"- [ ] {a.task} | owner: {a.owner or 'not assigned'} | due: {a.due or 'not set'}"
               for a in notes.actions] or ["None recorded."]
+    if loose := sum(not a.owner or not a.due for a in notes.actions):
+        lines += ["", f"{loose} of {len(notes.actions)} task(s) have no owner or no date. Agree on them before they are forgotten."]
     if notes.questions:
         lines += ["", "## Open questions", ""] + [f'- {q.text}\n  > "{q.quote}"' for q in notes.questions]
     if removed:

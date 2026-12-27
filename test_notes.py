@@ -134,3 +134,9 @@ def test_only_the_tasks_of_one_person(tmp_path, monkeypatch, capsys):
     app.main()
     out = capsys.readouterr().out
     assert "Email" in out and "Call" not in out and "Print" not in out
+
+
+def test_tasks_without_owner_or_date_are_counted():
+    actions = [Action(task="a", owner="Ali", due="Friday", quote=""), Action(task="b", owner="Ali", quote=""), Action(task="c", quote="")]
+    assert "2 of 3 task(s) have no owner or no date" in to_markdown(Notes(summary="", decisions=[], actions=actions), 0)
+    assert "no owner or no date" not in to_markdown(Notes(summary="", decisions=[], actions=actions[:1]), 0)
