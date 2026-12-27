@@ -124,3 +124,13 @@ def test_open_questions_need_a_real_quote(monkeypatch):
     text = to_markdown(result, removed)
     assert "## Open questions\n\n- Who writes the email?" in text and "Budget" not in text and removed == 1
     assert "Open questions" not in to_markdown(Notes(summary="", decisions=[], actions=[]), 0)
+
+
+def test_only_the_tasks_of_one_person(tmp_path, monkeypatch, capsys):
+    (tmp_path / "t.txt").write_text(TRANSCRIPT)
+    monkeypatch.setattr(app, "make_notes", lambda text: (Notes(summary="", decisions=[], actions=[
+        Action(task=t, owner=o, quote="") for t, o in (("Email", "Ali Khan"), ("Call", "Alina"), ("Print", ""))]), 0))
+    monkeypatch.setattr(sys, "argv", ["notes.py", str(tmp_path / "t.txt"), "--for", "ali"])
+    app.main()
+    out = capsys.readouterr().out
+    assert "Email" in out and "Call" not in out and "Print" not in out

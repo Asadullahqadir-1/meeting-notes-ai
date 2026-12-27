@@ -1,4 +1,4 @@
-"""Usage: python notes.py transcript.txt [--save notes.md] [--tasks tasks.csv]
+"""Usage: python notes.py transcript.txt [--save notes.md] [--tasks tasks.csv] [--for Ali]
        python notes.py transcript.txt --speakers        shows how much each person spoke; needs no model"""
 import csv
 import re
@@ -160,15 +160,18 @@ def main():
         for who, count, share in speakers(spoken(read(Path(args[0])))):
             print(f"{share:3}%  {who} ({count} words)")
         return
-    while len(args) > 2 and args[-2] in ("--save", "--tasks") and args[-2] not in files:
-        files[args[-2]] = Path(args[-1])
+    while len(args) > 2 and args[-2] in ("--save", "--tasks", "--for") and args[-2] not in files:
+        files[args[-2]] = args[-1] if args[-2] == "--for" else Path(args[-1])
         args = args[:-2]
     if len(args) != 1 or args[0].startswith("--"):
         sys.exit(__doc__)
+    person = files.pop("--for", None)
     for path in files.values():
         if path.exists():
             raise ValueError(f"{path} already exists. Choose another name.")
     notes, removed = make_notes(spoken(read(Path(args[0]))))
+    if person is not None:  # "Ali" also finds the owner "Ali Khan"
+        notes.actions = [a for a in notes.actions if mentioned(person, normal(a.owner))]
     text = to_markdown(notes, removed)
     if "--save" in files:
         files["--save"].write_text(text + "\n", encoding="utf-8")
