@@ -35,7 +35,7 @@ Caption files saved by meeting apps (`.vtt` and `.srt`) work too.
 
 ## Limits
 
-- Very long meetings may not fit in the model's memory. Split them first.
+- A long meeting is read in parts of about 40 minutes, so its summary has two sentences for each part.
 - A real quote can still be misread, so check important items.
 - The automated tests (`pytest`) use a stand-in for the model. Answer quality with a real model
   has not been measured.

@@ -10,6 +10,7 @@ from pydantic import BaseModel
 
 from llm import ask_json, run_cli
 
+MAX_CHARS = 12_000  # about 40 minutes of talking, which fits in the memory of a small model
 TIMING = re.compile(r"\s*(?:\d+:)?\d{2}:\d{2}[.,]\d{3}\s*-->")
 
 
@@ -85,11 +86,23 @@ def speakers(text: str) -> list[tuple[str, int, int]]:
     return [(who, count, round(100 * count / total)) for who, count in words.most_common()]
 
 
+def parts(text: str) -> list[str]:
+    """Split between lines, so that nobody is cut off in the middle of a sentence."""
+    result = [""]
+    for line in text.splitlines(keepends=True):
+        if result[-1] and len(result[-1]) + len(line) > MAX_CHARS:
+            result.append("")
+        result[-1] += line
+    return result
+
+
 def make_notes(transcript: str) -> tuple[Notes, int]:
     """Return the notes and how many unsupported items were removed."""
     if not transcript.strip():
         raise ValueError("The transcript is empty.")
-    notes = ask_json(PROMPT, transcript, Notes)
+    found = [ask_json(PROMPT, part, Notes) for part in parts(transcript)]
+    notes = Notes(summary=" ".join(n.summary.strip() for n in found), decisions=[d for n in found for d in n.decisions],
+                  actions=[a for n in found for a in n.actions])
     source = normal(transcript)
     supported = lambda item: bool(item.quote.strip()) and normal(item.quote) in source
     before = len(notes.decisions) + len(notes.actions)

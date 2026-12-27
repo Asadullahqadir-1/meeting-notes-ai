@@ -90,3 +90,17 @@ def test_utf16_and_utf8_transcripts_are_read(tmp_path):
     for encoding in ("utf-16", "utf-8", "utf-8-sig"):
         (tmp_path / "t.txt").write_bytes("Sara: سلام".encode(encoding))
         assert app.read(tmp_path / "t.txt") == "Sara: سلام"
+
+
+def test_a_long_meeting_is_read_in_parts(monkeypatch):
+    monkeypatch.setattr(app, "MAX_CHARS", 40)
+    seen = []
+
+    def fake(prompt, text, shape):
+        seen.append(text)
+        return Notes(summary=f"Part {len(seen)}.", decisions=[Decision(text=text, quote=text.strip())], actions=[])
+    monkeypatch.setattr(app, "ask_json", fake)
+    text = "Sara: one two three\nAli: four five six\nSara: seven\n"
+    result, removed = make_notes(text)
+    assert "".join(seen) == text and len(seen) == 2
+    assert result.summary == "Part 1. Part 2." and len(result.decisions) == 2 and not removed
