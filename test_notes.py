@@ -148,3 +148,10 @@ def test_a_transcript_on_one_line_is_split_after_a_sentence():
     assert "".join(split) == text and len(split) > 1
     assert all(len(p) <= app.MAX_CHARS and p.endswith(". ") for p in split)
     assert "".join(app.parts("x" * 30_000)) == "x" * 30_000
+
+
+def test_whatsapp_chat():
+    android = "12/05/2026, 9:41\u202fpm - Ali added Hina\n12/05/2026, 9:42\u202fpm - Ali: Shall we meet?\nOn Monday\n12/05/2026, 9:43\u202fpm - Hina: <Media omitted>\n12/05/2026, 9:44\u202fpm - Hina: Yes"
+    assert app.spoken(android) == "Ali: Shall we meet?\nOn Monday\nHina: Yes"
+    assert app.spoken("[12/05/2026, 21:41:05] Ali: Hello") == "Ali: Hello"
+    assert app.spoken(TRANSCRIPT) == TRANSCRIPT

@@ -61,13 +61,32 @@ def spoken(text: str) -> str:
     """Remove numbers and timings from .vtt and .srt files, such as those saved by Zoom and Teams."""
     lines, said = text.lstrip("\ufeff").splitlines(), []
     if not any(TIMING.match(line) for line in lines):
-        return text
+        return chat(text)
     for at, line in enumerate(lines):
         timing_next = at + 1 < len(lines) and TIMING.match(lines[at + 1])
         if TIMING.match(line) or timing_next or line.strip() == "WEBVTT" or not line.strip():
             continue  # the line before a timing is the caption's number or name
         line = re.sub(r"<v(?:\.[^ >]*)? ([^>]+)>", r"\1: ", line)
         said.append(re.sub(r"</?[a-z][^>]*>", "", line).strip())
+    return "\n".join(said)
+
+
+CHAT = re.compile(r"[\u200e\u200f]?\[?\d{1,4}[/.-]\d{1,2}[/.-]\d{1,4},? \d{1,2}[:.]\d{2}(?:[:.]\d{2})?(?:\s?[ap]\.?m\.?)?(?:\]| -) ", re.IGNORECASE)
+
+
+def chat(text: str) -> str:
+    """Remove the date from each line of a WhatsApp export, and the lines that stand for pictures.
+    Notices such as "Ali added Hina" have no colon and are left out too."""
+    if not CHAT.match(text.lstrip("\ufeff")):
+        return text
+    said, skip = [], False
+    for line in text.lstrip("\ufeff").splitlines():
+        found = CHAT.match(line)
+        words = line[found.end():] if found else line
+        if found:
+            skip = ": " not in words or words.strip("\u200e ").endswith(("<Media omitted>", "omitted"))
+        if not skip:
+            said.append(words)
     return "\n".join(said)
 
 

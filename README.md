@@ -29,7 +29,8 @@ python notes.py example/transcript.txt --speakers     # how much each person spo
 The example meeting is invented. Good notes should give Ali and Hina one task each, and leave the help
 page task without an owner, because nobody took it.
 
-Caption files saved by meeting apps (`.vtt` and `.srt`) work too.
+Caption files saved by meeting apps (`.vtt` and `.srt`) work too, and so does a WhatsApp chat that you
+exported as a `.txt` file without media.
 
 ## How it works
 
