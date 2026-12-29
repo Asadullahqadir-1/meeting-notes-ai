@@ -93,10 +93,21 @@ def speakers(text: str) -> list[tuple[str, int, int]]:
     return [(who, count, round(100 * count / total)) for who, count in words.most_common()]
 
 
+def short_lines(text: str):
+    """Some recorders write the whole meeting on one line. Cut such a line after a sentence, or else between words."""
+    for line in text.splitlines(keepends=True):
+        while len(line) > MAX_CHARS:
+            at = max(line.rfind(end, 0, MAX_CHARS) for end in (". ", "? ", "! ", "\u06d4 ", "\u061f "))
+            at = at + 2 if at >= 0 else line.rfind(" ", 0, MAX_CHARS) + 1 or MAX_CHARS
+            yield line[:at]
+            line = line[at:]
+        yield line
+
+
 def parts(text: str) -> list[str]:
     """Split between lines, so that nobody is cut off in the middle of a sentence."""
     result = [""]
-    for line in text.splitlines(keepends=True):
+    for line in short_lines(text):
         if result[-1] and len(result[-1]) + len(line) > MAX_CHARS:
             result.append("")
         result[-1] += line

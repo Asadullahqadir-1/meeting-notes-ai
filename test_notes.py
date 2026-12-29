@@ -140,3 +140,11 @@ def test_tasks_without_owner_or_date_are_counted():
     actions = [Action(task="a", owner="Ali", due="Friday", quote=""), Action(task="b", owner="Ali", quote=""), Action(task="c", quote="")]
     assert "2 of 3 task(s) have no owner or no date" in to_markdown(Notes(summary="", decisions=[], actions=actions), 0)
     assert "no owner or no date" not in to_markdown(Notes(summary="", decisions=[], actions=actions[:1]), 0)
+
+
+def test_a_transcript_on_one_line_is_split_after_a_sentence():
+    text = "Ali: We talked about it. " * 1500
+    split = app.parts(text)
+    assert "".join(split) == text and len(split) > 1
+    assert all(len(p) <= app.MAX_CHARS and p.endswith(". ") for p in split)
+    assert "".join(app.parts("x" * 30_000)) == "x" * 30_000
